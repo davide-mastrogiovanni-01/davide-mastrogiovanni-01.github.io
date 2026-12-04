@@ -6,7 +6,6 @@
 
   <!-- Font elegante simile a Times New Roman -->
   <link href="https://fonts.googleapis.com/css2?family=Merriweather&display=swap" rel="stylesheet">
-
   <style>
 body {
   margin: 0;
@@ -64,13 +63,176 @@ body::before {
         font-size: 2.8em;
       }
     }
+
+
+/* SCHERMATA INIZIALE */
+body {
+  display: block;
+  min-height: 100vh;
+  margin: 0;
+  background: #17130f;
+}
+
+/* Il vecchio livello di sfocatura del body non serve nella schermata iniziale. */
+body::before {
+  display: none;
+}
+
+.scelta {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.pannello {
+  position: relative;
+  flex: 1 1 50%;
+  min-height: 50vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: white;
+  text-decoration: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background-color: #17130f;
+  background-size: cover;
+  background-position: center;
+  isolation: isolate;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.pannello::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  filter: blur(2px);
+}
+
+.pannello::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.40);
+}
+
+.pannello-libro::before {
+  background-image: url("https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1200&q=80");
+}
+
+.pannello-sentiero::before {
+  background-image: url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80");
+}
+
+.testo-pannello {
+  position: relative;
+  z-index: 1;
+  padding: 20px;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px black;
+}
+
+/* PAGINA DELLE CITAZIONI */
+.pagina-bibbia {
+  display: none;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 75px 15px 25px;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.pagina-bibbia::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.08);
+  z-index: 0;
+}
+
+.bottone-indietro {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 18px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pagina-bibbia .overlay {
+  z-index: 1;
+  max-width: 650px;
+  width: 100%;
+  margin: auto;
+}
+
+@media (max-width: 500px) {
+  .testo-pannello {
+    font-size: 1.25rem;
+    letter-spacing: 2px;
+  }
+}
   </style>
 </head>
 
 <body>
-  <div class="overlay">
-    <p class="frase" id="frase"></p>
-  </div>
+
+  <!-- SCHERMATA INIZIALE -->
+  <section class="scelta" id="schermataScelta">
+
+    <!-- PARTE SUPERIORE -->
+    <a class="pannello pannello-libro"
+       href="https://www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno.html">
+      <span class="testo-pannello">Vangelo del giorno</span>
+    </a>
+
+    <!-- PARTE INFERIORE -->
+    <button class="pannello pannello-sentiero"
+            id="apriBibbia"
+            type="button">
+      <span class="testo-pannello">La Bibbia su di me</span>
+    </button>
+
+  </section>
+
+  <!-- PAGINA DELLE FRASI -->
+  <section class="pagina-bibbia" id="paginaBibbia">
+
+    <button class="bottone-indietro"
+            id="tornaIndietro"
+            type="button">
+      ← Indietro
+    </button>
+
+    <div class="overlay">
+      <p class="frase" id="frase"></p>
+    </div>
+
+  </section>
 
  <script>
   const frasi = [
@@ -127,11 +289,27 @@ body::before {
     "https://images.unsplash.com/photo-1767724738396-abf8de06f9f1?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   ];
 
+const schermataScelta = document.getElementById("schermataScelta");
+const paginaBibbia = document.getElementById("paginaBibbia");
+
+function mostraBibbia() {
   const fraseCasuale = frasi[Math.floor(Math.random() * frasi.length)];
   const immagineCasuale = immagini[Math.floor(Math.random() * immagini.length)];
 
   document.getElementById("frase").innerText = fraseCasuale;
-  document.body.style.backgroundImage = `url('${immagineCasuale}')`;
+  paginaBibbia.style.backgroundImage = `url('${immagineCasuale}')`;
+
+  schermataScelta.style.display = "none";
+  paginaBibbia.style.display = "flex";
+}
+
+function tornaAllaScelta() {
+  paginaBibbia.style.display = "none";
+  schermataScelta.style.display = "flex";
+}
+
+document.getElementById("apriBibbia").addEventListener("click", mostraBibbia);
+document.getElementById("tornaIndietro").addEventListener("click", tornaAllaScelta);
 </script>
 
 </body>
